@@ -1,0 +1,22 @@
+[Unit]
+Description=ElecMES Flask application
+After=network.target
+
+[Service]
+Type=notify
+User=elecmes
+Group=elecmes
+WorkingDirectory=__APP_DIR__/backend
+EnvironmentFile=__ENV_FILE__
+ExecStart=__APP_DIR__/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:__PORT__ --access-logfile - --error-logfile - wsgi:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/elecmes
+
+[Install]
+WantedBy=multi-user.target
