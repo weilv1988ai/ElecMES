@@ -42,7 +42,7 @@ ElecMES 是面向复杂电子设备生产的制造执行系统，覆盖产品方
 - 内置简体中文、英文，语言选择自动保存。
 - 开发环境使用 SQLite；部署支持 SQLite、MySQL/MariaDB、PostgreSQL。
 - 提供 Ubuntu/RHEL 系列安装脚本。
-- 使用 Gunicorn、systemd 和 Nginx 运行，支持域名绑定与 Let's Encrypt SSL。
+- 使用 Gunicorn、systemd 和 Nginx 运行，支持域名绑定、Let's Encrypt 或已有 SSL 证书。
 
 ## 使用手册
 
@@ -185,7 +185,7 @@ sudo bash deploy/install.sh \
 
 数据库密码中的 URL 保留字符需要进行百分号编码。
 
-### 启用域名和 SSL
+### 使用 Let's Encrypt 证书
 
 ```bash
 sudo bash deploy/install.sh \
@@ -195,6 +195,21 @@ sudo bash deploy/install.sh \
 ```
 
 Certbot 使用 Nginx 插件签发并安装证书，同时配置 HTTP 跳转 HTTPS。证书自动续期由系统 Certbot 定时任务执行。
+
+### 使用已有 SSL 证书
+
+准备 PEM 格式的完整证书链和对应的未加密 PEM 私钥，然后执行：
+
+```bash
+sudo bash deploy/install.sh \
+  --domain mes.example.com \
+  --ssl-cert /path/to/fullchain.pem \
+  --ssl-key /path/to/privkey.pem
+```
+
+`--ssl-cert` 和 `--ssl-key` 必须一起使用，不能与 `--enable-ssl` 同时指定。脚本会校验文件，将证书安装到 `/etc/elecmes/ssl/fullchain.pem`，将私钥安装到 `/etc/elecmes/ssl/private.key`，并配置 HTTPS 和 HTTP 跳转。
+
+证书链文件应包含服务器证书及所需中间证书。更换证书时，使用新的证书和私钥路径重新执行相同命令。Nginx 配置检查通过后才会重启服务。
 
 ### 更新与运维
 
@@ -232,7 +247,8 @@ curl https://mes.example.com/api/v1/health
 ├── deploy/
 │   ├── install.sh
 │   ├── elecmes.service.template
-│   └── nginx.conf.template
+│   ├── nginx.conf.template
+│   └── nginx-ssl.conf.template
 ├── docs/                    # 角色使用手册 PDF
 ├── API_REFERENCE.md
 └── .env.example
