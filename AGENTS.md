@@ -247,6 +247,7 @@ sudo bash deploy/install.sh \
 
 - 修改路由、权限或请求结构时同步更新 `github-release/API_REFERENCE.md`。
 - 修改功能、命令或部署参数时同步更新 `github-release/README.md`。
+- 每次修改项目后，刷新 `github-release/README.md` 顶部的 AI 开发声明、模型信息和当前上下文 Token 总数。Token 合计按最新会话用量记录中的输入上下文、缓存输入和当次输出计算，并注明统计口径。
 - 修改本文件描述的功能、命令、规约或边界时同步更新两个 `AGENTS.md`。
 - 修改源码或部署文件后同步到 `github-release/`，但不得复制数据库、`.env`、依赖目录和缓存。
 - 角色手册只使用岗位和日常操作措辞，避免开发框架、数据库、算法等技术性表达。
